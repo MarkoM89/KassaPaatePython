@@ -1,2 +1,2 @@
-mariadb==1.1.12
-packaging==25.0
+mariadb==1.1.15
+packaging==26.4
