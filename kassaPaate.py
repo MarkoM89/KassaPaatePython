@@ -48,15 +48,23 @@ while toiminto != 3:
         loppusumma = 0.0
         
         
-        while syottoTuoteNimi != 0:
+        while syottoTuoteNimi != 99:
+
+            print("\n")
             for tuote in ostetutTuotteet:
+
                 tuote.tulostaTuote()
 
-            print("Yhteensä: "+str(loppusumma)+ "€")
+
+            print("Yhteensä: "+str(loppusumma)+ "\n")
 
             tuoteLoydetty = False
+
+            cur.execute("SELECT * FROM tuote")
+            for (tuotetunniste, tuotenimi, yksikköhinta) in cur:
+                print(str(tuotetunniste)+ " " +str(tuotenimi)+ " " +str(yksikköhinta))
             
-            syottoTuoteNimi = int(input("Mitä tuotetta ostetaan? "))
+            syottoTuoteNimi = int(input("Mitä tuotetta ostetaan? Luku 99 hyväksyy ostotapahtuman\n"))
             cur.execute(
             "SELECT tuotetunniste, tuotenimi, yksikköhinta FROM tuote WHERE tuotetunniste=?", 
             (syottoTuoteNimi,))
@@ -70,7 +78,7 @@ while toiminto != 3:
                     loppusumma += (float(yksikköhinta)*tuoteMaara)
                     tuoteLoydetty = True
 
-            if tuoteLoydetty == False and syottoTuoteNimi != 0:
+            if tuoteLoydetty == False and syottoTuoteNimi != 99:
                     print("Tuotetta ei ole valikoimassa")
 
 
@@ -79,7 +87,7 @@ while toiminto != 3:
         while maksettavana > 0:
 
             print("Maksettavana " +str(maksettavana)+ "€")
-            maksutapa = int(input("Valitse maksutapa, \n1. Kortilla maksu\n2. käteisellä maksu\n"))
+            maksutapa = int(input("Valitse maksutapa: 1: luottokortti, 2: käteinen\n"))
 
             if maksutapa == 1:
 
@@ -100,7 +108,7 @@ while toiminto != 3:
 
                 
                 if ostajaLoytyi == True:
-
+                    #Tähän tulee tilin saldon tarkistus, että riittääkö rahat tällä maksutavalla
                     cur.execute(  
                     "UPDATE pankki SET saldo=? WHERE nimi=?",
                     ((float(haettusaldo) - maksettavana), ostaja))
